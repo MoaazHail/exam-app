@@ -1,4 +1,6 @@
 import type { Metadata } from 'next';
+import { Inter } from 'next/font/google';
+import GeistMono from 'next/font/local';
 import './globals.css';
 
 export const metadata: Metadata = {
@@ -6,6 +8,17 @@ export const metadata: Metadata = {
   description:
     'Prepare for your next technical interview with our interactive HTML, CSS, and JavaScript exam app. Test your skills, track your progress, and master key concepts with hundreds of practice questions. Start your free exam today and get ready to ace your interviews !',
 };
+export const geistMono = GeistMono({
+  src: '../../public/assets/fonts/GeistMonoVF.woff',
+  variable: '--font-geist-mono',
+});
+
+export const inter = Inter({
+  weight: ['100', '200', '300', '400', '500', '600', '700', '800', '900'],
+  subsets: ['latin'],
+  variable: '--font-inter',
+  display: 'swap',
+});
 
 export default function RootLayout({
   children,
@@ -14,7 +27,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body>{children}</body>
+      <body className={`${geistMono.variable} ${inter.variable} antialiased font-geistMono`}>{children}</body>
     </html>
   );
 }
