@@ -1,4 +1,4 @@
-import Loading from '../(loading)/loading';
+import Loading from '../loading';
 
 export default function page() {
   return (
