@@ -4,7 +4,7 @@ import { INFO_LAYOUT } from './_constants/info.constant';
 
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
-    <aside className=" grid grid-cols-1 md:grid-cols-2 overflow-hidden">
+    <aside className=" grid grid-cols-1 md:grid-cols-2 overflow-hidden min-h-screen">
       <div className="relative">
         <div
           className={cn(

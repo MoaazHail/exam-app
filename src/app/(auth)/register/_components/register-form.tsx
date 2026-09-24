@@ -180,8 +180,8 @@ function RegisterForm() {
 
                 {/* Control */}
                 <FormControl>
-                  <PhoneInput error={!!fieldState.error} {...field} />
-                  {/* <Input error={!!fieldState.error} {...field} /> */}
+                  {/* <PhoneInput error={!!fieldState.error} {...field} /> */}
+                  <Input error={!!fieldState.error} {...field} />
                 </FormControl>
 
                 {/* Message */}

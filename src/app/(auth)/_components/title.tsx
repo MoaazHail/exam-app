@@ -3,11 +3,11 @@ import { cn } from '@/shared/lib/utils/tailwind-cn';
 type TitlePros = {
   label: string;
   description?: string;
-  element?: React.ReactNode;
+  children?: React.ReactNode;
   isSecondTitle?: boolean;
   className?: string;
 };
-export default function Title({ label, className, description, element, isSecondTitle }: TitlePros) {
+export default function Title({ label, className, description, children, isSecondTitle }: TitlePros) {
   if (description) {
     return (
       <div className={cn('mb-10', className)}>
@@ -19,7 +19,7 @@ export default function Title({ label, className, description, element, isSecond
         {
           description && <p className="text-gray-400 my-2">{description}</p>
         }
-        {element}
+        {children}
       </div>
     );
   }

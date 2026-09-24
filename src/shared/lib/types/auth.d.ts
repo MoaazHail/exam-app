@@ -29,6 +29,15 @@ export type LoginResponse = {
   };
 }
 
+export type ForgotPasswordResponse = {
+  message: string;
+  info: string;
+}
+
+export type VerifyResetCodeResponse = {
+  status: string;
+}
+
 export type RegisterResponse = {
   message: string;
   token: string;

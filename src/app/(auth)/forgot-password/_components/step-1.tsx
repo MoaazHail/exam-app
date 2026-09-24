@@ -10,6 +10,8 @@ import Footer from '../../_components/footer';
 import { useEffect } from 'react';
 import { Input } from '@/shared/ui/input';
 import {step1Schema, Step1Schema} from '@/shared/lib/schemas/auth.schema';
+import ErrorMessage from '../../_components/error-message';
+import { useForgotPassword } from '../_hooks/useForgotPassword';
 
 type Step1Props = {
   onNext: () => void;
@@ -45,13 +47,16 @@ export default function Step1({ onNext }: Step1Props) {
     }
   },[email])
 
+  // Mutation
+  const { mutate: sendOtp, isPending, error } = useForgotPassword();
+
   // Functions
   function onSubmit( {email}: Step1Schema ) {
     // Save Email In Localstorage
     localStorage.setItem('email', email);
 
-    // Go To Step 2
-    onNext();
+    // Send OTP, then go to Step 2
+    sendOtp(email, { onSuccess: () => onNext() });
   }
   return (
     <Form {...form}>
@@ -92,9 +97,12 @@ export default function Step1({ onNext }: Step1Props) {
 
 
 
+        {/* Error */}
+        {error && <ErrorMessage message={error.message} />}
+
         {/* Submit Button */}
-        <Button type="submit" variant={'outline'} disabled={!form.formState.isValid} className=" w-full my-10">
-          {form.formState.isLoading ? 
+        <Button type="submit" variant={'outline'} disabled={!form.formState.isValid || isPending} className=" w-full my-10">
+          {isPending ?
           <span className=" flex justify-center items-center gap-2">
             <LoaderCircle className=" size-4 animate-spin" />
             next
