@@ -12,11 +12,11 @@
   },
   "iconLibrary": "lucide",
   "aliases": {
-    "components": "@/components",
-    "utils": "@/lib/utils/tailwind-cn",
-    "ui": "@/components/ui",
+    "components": "@/shared/components",
+    "utils": "@/shared/lib/utils/tailwind-cn",
+    "ui": "@/shared/ui",
     "lib": "@/lib",
-    "hooks": "@/hooks"
+    "hooks": "@/shared/hooks"
   },
   "registries": {}
 }

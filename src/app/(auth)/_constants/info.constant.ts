@@ -1,5 +1,13 @@
 import { BookOpenCheck, Brain, RectangleEllipsis } from 'lucide-react';
 
+/**
+ * INFO_LAYOUT is an array of objects that contains the title, icon, and paragraph for the info layout.
+ * @type {Object[]}
+ * @property {string} title - The title of the info layout.
+ * @property {React.ReactNode} icon - The icon of the info layout.
+ * @property {string} paragraph - The paragraph of the info layout.
+ */
+
 export const INFO_LAYOUT = [
   {
     title: 'Tailored Diplomas',

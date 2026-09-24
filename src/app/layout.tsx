@@ -2,7 +2,8 @@ import type { Metadata } from 'next';
 import { Inter } from 'next/font/google';
 import GeistMono from 'next/font/local';
 import './globals.css';
-import { Toaster } from '@/components/ui/toaster';
+import { Toaster } from '@/shared/ui/toaster';
+import Providers from '@/shared/providers';
 
 export const metadata: Metadata = {
   title: 'Exam App',
@@ -29,8 +30,13 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className={`${geistMono.variable} ${inter.variable} antialiased font-geistMono`}>
-        {children}
-        <Toaster />
+        <Providers>
+          {/* Pages */}
+          {children}
+
+          {/* Toasters */}
+          <Toaster />
+        </Providers>
       </body>
     </html>
   );

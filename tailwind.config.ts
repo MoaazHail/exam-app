@@ -3,12 +3,24 @@ import type { Config } from 'tailwindcss';
 const config: Config = {
   darkMode: ['class'],
   content: [
-    './src/pages/**/*.{js,ts,jsx,tsx,mdx}',
-    './src/components/**/*.{js,ts,jsx,tsx,mdx}',
-    './src/app/**/*.{js,ts,jsx,tsx,mdx}',
+  "./src/**/*.{js,ts,jsx,tsx,mdx}",
   ],
   theme: {
     extend: {
+      keyframes: {
+        moveRightLeft: {
+          '0%, 100%': { transform: 'translateX(0)' },
+          '50%': { transform: 'translateX(600px)' },
+        },
+        moveLeftRight: {
+          '0%, 100%': { transform: 'translateX(0)' },
+          '50%': { transform: 'translateX(-600px)' },
+        },
+      },
+      animation: {
+        'move-right-left': 'moveRightLeft 10s ease-in-out infinite',
+        'move-left-right': 'moveLeftRight 10s ease-in-out infinite',
+      },
       colors: {
         red: {
           '50': '#fef2f2',
