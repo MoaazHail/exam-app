@@ -68,9 +68,7 @@ export const authOptions: NextAuthOptions = {
     },
     // On getToken Only
     session: ({ session, token }) => {
-      if (session.user?.email) {
-        session.user = token.user;
-      }
+      session.user = token.user;
 
       return session;
     },

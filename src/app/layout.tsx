@@ -4,6 +4,7 @@ import GeistMono from 'next/font/local';
 import './globals.css';
 import { Toaster } from '@/shared/ui/toaster';
 import Providers from '@/shared/providers';
+import TopProgressBar from '@/shared/components/top-progress-bar';
 
 export const metadata: Metadata = {
   title: 'Exam App',
@@ -31,6 +32,9 @@ export default function RootLayout({
     <html lang="en">
       <body className={`${geistMono.variable} ${inter.variable} antialiased font-geistMono`}>
         <Providers>
+          {/* Top Progress Bar */}
+          <TopProgressBar />
+
           {/* Pages */}
           {children}
 

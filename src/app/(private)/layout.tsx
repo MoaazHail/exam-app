@@ -1,0 +1,21 @@
+import Sidebar from './diplomas/_components/sidebar';
+
+type DashboardLayoutProps = {
+  children: React.ReactNode;
+};
+
+export default function DashboardLayout({ children }: DashboardLayoutProps) {
+  return (
+    <div className="min-h-screen">
+      {/* Sidebar */}
+      <Sidebar />
+
+      {/* Content */}
+      <section className="min-h-screen mt-16 md:pt-0 md:ml-64">
+
+        {/* Children */}
+        {children}
+      </section>
+    </div>
+  );
+}

@@ -14,6 +14,7 @@ import { LoginFormValues } from '@/shared/lib/types/auth';
 import { useEffect, useState } from 'react';
 import PasswordInput from '@/shared/ui/password-input';
 import ErrorMessage from '../../_components/error-message';
+import { PRIVATE_URL, AUTH_URL } from '@/shared/lib/constants/index';
 
 export default function LoginForm() {
   // Form
@@ -67,7 +68,7 @@ export default function LoginForm() {
       return;
     }
 
-    const redirectUrl = new URLSearchParams(location.search).get("callbackUrl") || '/dashboard';    
+    const redirectUrl = new URLSearchParams(location.search).get("callbackUrl") || PRIVATE_URL.DIPLOMAS;    
     window.location.href = redirectUrl;
   }
   
@@ -132,7 +133,7 @@ export default function LoginForm() {
               </FormItem>
             )}
           />
-          <Link href={'/forgot-password'} className=" capitalize text-blue-600 text-sm font-medium float-end pt-1.5">
+          <Link href={AUTH_URL.FORGOT_PASSWORD} className=" capitalize text-blue-600 text-sm font-medium float-end pt-1.5">
             Forgot your password?
           </Link>
         </div>
