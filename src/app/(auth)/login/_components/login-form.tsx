@@ -15,6 +15,7 @@ import { useEffect, useState } from 'react';
 import PasswordInput from '@/shared/ui/password-input';
 import ErrorMessage from '../../_components/error-message';
 import { PRIVATE_URL, AUTH_URL } from '@/shared/lib/constants/index';
+import { toast } from '@/shared/hooks/use-toast';
 
 export default function LoginForm() {
   // Form
@@ -60,11 +61,18 @@ export default function LoginForm() {
     // Update Loading Flag
     setLoading(false);
 
+    // Toast Message
+    toast({
+      variant: 'default',
+      title: 'Login successful',
+      description:'You have successfully logged in'
+    })
+
     if(!response?.ok) {
       // Update Loading Flag
       setLoading(false);
       
-      setError(response?.error || 'An unexpected error')
+      setError(response!.error)
       return;
     }
 

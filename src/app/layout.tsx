@@ -10,6 +10,7 @@ export const metadata: Metadata = {
   title: 'Exam App',
   description:
     'Prepare for your next technical interview with our interactive HTML, CSS, and JavaScript exam app. Test your skills, track your progress, and master key concepts with hundreds of practice questions. Start your free exam today and get ready to ace your interviews !',
+  icons: '/assets/icons/Final Logo 1.png',
 };
 export const geistMono = GeistMono({
   src: '../../public/assets/fonts/GeistMonoVF.woff',

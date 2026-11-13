@@ -1,4 +1,4 @@
-import Sidebar from './diplomas/_components/sidebar';
+import Sidebar from '../../shared/layout/sidebar/sidebar';
 
 type DashboardLayoutProps = {
   children: React.ReactNode;

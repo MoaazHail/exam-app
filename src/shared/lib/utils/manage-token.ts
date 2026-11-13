@@ -5,6 +5,7 @@ const cookieName = process.env.NODE_ENV === "production" ? "__Secure-next-auth.s
 
 async function getToken(){
   const tokenCookie = cookies().get(cookieName)?.value;
+  console.log("token is reading from httpOnly cookie", tokenCookie);
 
   try {
     const jwt = await decode({

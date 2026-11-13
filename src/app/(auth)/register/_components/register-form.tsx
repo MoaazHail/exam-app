@@ -14,6 +14,7 @@ import { API_HEADER } from '@/shared/lib/constants';
 import PasswordInput from '@/shared/ui/password-input';
 import ErrorMessage from '../../_components/error-message';
 import { PhoneInput } from '@/shared/ui/phone-input';
+import { useRegister } from '../_hooks/useRegister';
 
 function RegisterForm() {
   // Form
@@ -29,6 +30,8 @@ function RegisterForm() {
     },
     resolver: zodResolver(registerSchema),
   });
+
+  const {mutate, isPending, isError, error } = useRegister(form.getValues())
 
   // Mutation
   const registerMutation = useMutation({
@@ -63,13 +66,8 @@ function RegisterForm() {
   })
 
   // Functions
-  async function onSubmit({email, password, rePassword, firstName, lastName, username, phone}: RegisterFormValues) {
-    form.clearErrors('root');
-    
-    // Register
-    registerMutation.mutate({email, password, rePassword, firstName, lastName, username, phone})
-    
-    
+  function onSubmit() {
+    mutate();
   }
   return (
     <Form {...form}>
@@ -85,7 +83,7 @@ function RegisterForm() {
           'md:px-0 md:pb-0',
 
           // Large Screen
-          'lg:w-96'
+          'lg:w-full'
         )}
       >
 
@@ -170,6 +168,8 @@ function RegisterForm() {
             </FormItem>
           )}
         />
+
+        {/* Phone Field */}
         <FormField
             control={form.control}
             name="phone"
@@ -233,11 +233,11 @@ function RegisterForm() {
         />
 
         {/* Error Message */}
-        {registerMutation.isError ? (<ErrorMessage message={registerMutation.error.message} />) : null}
+        {isError ? (<ErrorMessage message={error.message} />) : null}
 
         {/* Submit Button */}
         <Button type="submit" className=" w-full my-6">
-          {registerMutation.isPending ? 
+          {isPending ? 
           <span className=" flex justify-center items-center gap-2">
             <LoaderCircle className=" size-4 animate-spin" />
             register

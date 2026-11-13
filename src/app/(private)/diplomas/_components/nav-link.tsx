@@ -7,9 +7,11 @@ import { cn } from '@/shared/lib/utils/tailwind-cn';
 type NavLinkProps = {
   href: string;
   children: React.ReactNode;
+  danger?: boolean;
+  className?: string;
 };
 
-export default function NavLink({ href, children }: NavLinkProps) {
+export default function NavLink({ href, children, danger, className }: NavLinkProps) {
   // Navigation
   const pathname = usePathname();
 
@@ -25,6 +27,8 @@ export default function NavLink({ href, children }: NavLinkProps) {
         isActive
           ? 'bg-blue-100 border-blue-500 text-blue-700'
           : 'border-transparent text-gray-500 hover:bg-blue-100/60 hover:text-blue-600',
+        danger && 'bg-red-100 border-red-500 text-red-700',
+        className
       )}
     >
       {children}

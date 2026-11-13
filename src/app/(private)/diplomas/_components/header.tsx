@@ -26,7 +26,7 @@ export default function Header({ label, className, icon, isBack }: HeaderPros) {
                 {icon}
 
                 {/* label */}
-                <h1>{label}</h1>
+                <h1 className="font-bold capitalize">{label}</h1>
             </div>
         </header>
     );

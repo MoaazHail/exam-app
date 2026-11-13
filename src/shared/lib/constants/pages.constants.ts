@@ -6,7 +6,7 @@ const PRIVATE_URL = {
 };
 
 const PUBLIC_URL = {
-  HOME: '/',
+  LANDING: '/',
 };
 
 const AUTH_URL = {

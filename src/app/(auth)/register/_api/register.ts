@@ -1,7 +1,7 @@
 import { API_HEADER } from "@/shared/lib/constants";
 import { RegisterFormValues, RegisterResponse } from "@/shared/lib/types/auth";
 
-export default async function register(data: RegisterFormValues) {
+export async function register(data: RegisterFormValues) {
   const response = await fetch(`${process.env.API_URL}/auth/signup`,{
           method:'POST',
           body:JSON.stringify({ ...data}),

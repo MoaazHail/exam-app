@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { NextRequest } from 'next/server';
 import { getToken } from 'next-auth/jwt';
+import { PRIVATE_URL } from './shared/lib/constants';
 
 const AUTH_ROUTES = ['/login', '/register', '/forgot-password', '/verify-otp', '/create-password'];
 const PUBLIC_ROUTES = ['/', ...AUTH_ROUTES];
@@ -33,7 +34,7 @@ export async function middleware(req: NextRequest) {
 
   if(!token) return NextResponse.next();
 
-  return NextResponse.redirect(new URL('/dashboard', origin));
+  return NextResponse.redirect(new URL(PRIVATE_URL.DIPLOMAS, origin));
 }
 
 export const config = {

@@ -2,11 +2,11 @@ import Image from 'next/image';
 import { FolderCode } from 'lucide-react';
 import { User } from 'next-auth';
 import { getSession } from '@/shared/lib/auth/session';
-import logo from '../../../../../public/assets/icons/Final Logo 1.png';
-import { SIDEBAR_LINKS } from '../_constants/sidebar.constant';
-import SidebarShell from './sidebar-shell';
-import NavLink from './nav-link';
-import UserMenu from './user-menu';
+import logo from '../../../../public/assets/icons/Final Logo 1.png';
+import { SIDEBAR_LINKS } from '../../../app/(private)/diplomas/_constants/sidebar.constant';
+import SidebarShell from '../../../app/(private)/diplomas/_components/sidebar-shell';
+import NavLink from '../../../app/(private)/diplomas/_components/nav-link';
+import UserMenu from '../../../app/(private)/diplomas/_components/user-menu';
 
 export default async function Sidebar() {
   // Session

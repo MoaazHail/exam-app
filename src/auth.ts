@@ -50,7 +50,12 @@ export const authOptions: NextAuthOptions = {
 
   callbacks: {
     // On Signin and getToken Only
-    jwt: ({ token, user, profile, account }) => {
+    jwt: ({ token, user, profile, account, trigger, session }) => {
+
+      // Triggered by useSession().update(data) after a profile edit
+      if (trigger === 'update' && session) {
+        token.user = { ...token.user, ...session };
+      }
 
       if(user){
         token.accessToken = user.accessToken;

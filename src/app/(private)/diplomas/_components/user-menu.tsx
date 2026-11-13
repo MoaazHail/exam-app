@@ -3,9 +3,9 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { signOut } from 'next-auth/react';
-import { EllipsisVertical, LayoutDashboard, LogOut, UserRound } from 'lucide-react';
+import { EllipsisVertical, LayoutDashboard, LogOut, Presentation, UserRound } from 'lucide-react';
 import { Popover, PopoverContent, PopoverTrigger } from '@/shared/ui/popover';
-import { PRIVATE_URL, AUTH_URL } from '@/shared/lib/constants';
+import { PRIVATE_URL, AUTH_URL, PUBLIC_URL } from '@/shared/lib/constants';
 
 export default function UserMenu() {
   // State
@@ -42,6 +42,16 @@ export default function UserMenu() {
             >
               <LayoutDashboard className="size-4 text-gray-400" />
               Dashboard
+            </Link>
+          </li>
+
+          <li>
+            <Link
+              href={PUBLIC_URL.LANDING}
+              className="flex items-center gap-2.5 px-4 py-3 text-blue-800 hover:bg-blue-100 transition-colors"
+            >
+              <Presentation className="size-4 text-blue-400" />
+              Landing page
             </Link>
           </li>
 
