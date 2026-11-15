@@ -41,8 +41,8 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
 
           {/* Info */}
           <div className=" flex flex-col justify-center items-start gap-9">
-            {INFO_LAYOUT.map((item) => (
-              <div className=" flex justify-start items-start gap-5">
+            {INFO_LAYOUT.map((item, index) => (
+              <div className=" flex justify-start items-start gap-5" key={index}>
                 {/* Icon */}
                 <div className=" flex justify-center items-center border border-blue-600 text-blue-600 p-1.5">
                   <item.icon size={24} />
