@@ -1,5 +1,5 @@
 import { useMutation } from "@tanstack/react-query";
-import { forgotPassword, verifyResetCode } from "../_api/forgot-password";
+import { forgotPassword, resetPassword, verifyResetCode } from "../_api/forgot-password";
 import { OTP_EXPIRES_AT_KEY, RESEND_OTP_SECONDS } from "../_constants/storage.constant";
 
 export function useForgotPassword() {
@@ -20,6 +20,16 @@ export function useVerifyResetCode() {
   return useMutation({
     mutationFn: async (resetCode: string) => {
       const payload = await verifyResetCode(resetCode);
+      if ('code' in payload) throw new Error(payload.message);
+      return payload;
+    },
+  });
+}
+
+export function useResetPassword() {
+  return useMutation({
+    mutationFn: async ({ email, newPassword }: { email: string; newPassword: string }) => {
+      const payload = await resetPassword({ email, newPassword });
       if ('code' in payload) throw new Error(payload.message);
       return payload;
     },

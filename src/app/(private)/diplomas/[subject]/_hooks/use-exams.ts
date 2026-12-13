@@ -1,8 +1,6 @@
 'use client'
 
 import { useInfiniteQuery } from "@tanstack/react-query";
-import { getPrivateApi } from "@/app/api/private.api";
-import { ExamsResponse } from "@/shared/lib/types/exam";
 import { EXAMS_LIMIT, EXAMS_QUERY_KEY, EXAMS_STALE_TIME } from "@/shared/lib/constants/react-query.constants";
 import { getExamsByCategoryId } from "../_api/exams";
 
@@ -12,7 +10,6 @@ export function useExams(subject: string) {
     queryKey: [EXAMS_QUERY_KEY, subject],
     queryFn: async ({ pageParam }) => {
       const payload = await getExamsByCategoryId(subject, pageParam, EXAMS_LIMIT);
-      // const payload = await getPrivateApi<ExamsResponse>('exams', { pages: { page: pageParam, limit: EXAMS_LIMIT }, id: subject });  
 
       // Handle Error Response
       if ('code' in payload) {

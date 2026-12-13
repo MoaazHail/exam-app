@@ -7,13 +7,10 @@ import { useForm } from 'react-hook-form';
 import { cn } from '@/shared/lib/utils/tailwind-cn';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { registerSchema } from '@/shared/lib/schemas/auth.schema';
-import { useMutation } from '@tanstack/react-query';
 import { LoaderCircle } from 'lucide-react';
-import { RegisterFormValues, RegisterResponse } from '@/shared/lib/types/auth';
-import { API_HEADER } from '@/shared/lib/constants';
+import { RegisterFormValues } from '@/shared/lib/types/auth';
 import PasswordInput from '@/shared/ui/password-input';
 import ErrorMessage from '../../_components/error-message';
-import { PhoneInput } from '@/shared/ui/phone-input';
 import { useRegister } from '../_hooks/useRegister';
 
 function RegisterForm() {
@@ -32,38 +29,6 @@ function RegisterForm() {
   });
 
   const {mutate, isPending, isError, error } = useRegister(form.getValues())
-
-  // Mutation
-  const registerMutation = useMutation({
-    mutationFn: async ({email, password,rePassword, firstName, lastName, username, phone}: RegisterFormValues)=>{
-      const response = await fetch(`https://exam.elevateegy.com/api/v1/auth/signup`,{ 
-          method:'POST',
-          body:JSON.stringify({ 
-            email, 
-            password,
-            rePassword,
-            firstName, 
-            lastName, 
-            username, 
-            phone
-          }),
-          headers: {... API_HEADER}
-        }) 
-        const payload: ApiResponse<RegisterResponse> = await response.json();
-        
-        console.log(payload);
-
-         // API Error
-        if ("code" in payload) {
-          throw new Error(payload.message);
-        }
-        return payload;
-    },
-    onSuccess: ()=>{
-      console.log("in Success")
-      window.location.href= '/login';
-    },
-  })
 
   // Functions
   function onSubmit() {

@@ -66,7 +66,7 @@ export const authOptions: NextAuthOptions = {
         token.user._id = profile.sub!;
         token.user.email = profile.email!;
         token.user.username = profile.name || '';
-        token.accessToken = account?.access_token!; 
+        token.accessToken = account?.access_token ?? '';
       }
       
       return token;

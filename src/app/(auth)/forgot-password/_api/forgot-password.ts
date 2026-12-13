@@ -24,3 +24,13 @@ export async function verifyResetCode(resetCode: string) {
   const payload: ApiResponse<VerifyResetCodeResponse> = await response.json();
   return payload;
 }
+
+export async function resetPassword({ email, newPassword }: { email: string; newPassword: string }) {
+  const response = await fetch(`${process.env.API_URL}/auth/resetPassword`, {
+    method: 'PUT',
+    body: JSON.stringify({ email, newPassword }),
+    headers: { ...API_HEADER }
+  })
+  const payload: ApiResponse<unknown> = await response.json();
+  return payload;
+}

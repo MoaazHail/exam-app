@@ -8,19 +8,39 @@ import { LoaderCircle } from 'lucide-react'
 import { cn } from '@/shared/lib/utils/tailwind-cn'
 import { useForm } from 'react-hook-form'
 import PasswordInput from '@/shared/ui/password-input'
+import { zodResolver } from '@hookform/resolvers/zod'
+import { step3Schema, Step3Schema } from '@/shared/lib/schemas/auth.schema'
+import ErrorMessage from '../../_components/error-message'
+import { useResetPassword } from '../_hooks/useForgotPassword'
+import { FORGOT_PASSWORD_STEP_KEY, OTP_EXPIRES_AT_KEY } from '../_constants/storage.constant'
 
 export default function Step3() {
   // Form
-  const form = useForm({
+  const form = useForm<Step3Schema>({
     defaultValues: {
       newPassword: '',
       confirmPassword: ''
-    }
+    },
+    resolver: zodResolver(step3Schema),
+    mode: 'onChange',
   })
 
-  // Submit 
-  function onSubmit({ newPassword, confirmPassword }: { newPassword: string, confirmPassword: string }) {
-    // Handle Password Reset Logic Here
+  // Mutation
+  const { mutate: resetPassword, isPending, error } = useResetPassword()
+
+  // Submit
+  function onSubmit({ newPassword }: Step3Schema) {
+    // Email saved in Step 1
+    const email = localStorage.getItem('email') ?? ''
+
+    resetPassword({ email, newPassword }, {
+      onSuccess: () => {
+        // Clear the saved forgot-password flow, then go to login
+        localStorage.removeItem(FORGOT_PASSWORD_STEP_KEY)
+        localStorage.removeItem(OTP_EXPIRES_AT_KEY)
+        window.location.href = '/login'
+      },
+    })
   }
   return (
     <section>
@@ -85,9 +105,12 @@ export default function Step3() {
           )}
         />
 
+        {/* Error */}
+        {error && <ErrorMessage message={error.message} />}
+
         {/* Submit Button */}
-        <Button type="submit" variant={'outline'} disabled={!form.formState.isValid} className=" w-full my-3">
-          {form.formState.isLoading ? 
+        <Button type="submit" variant={'outline'} disabled={!form.formState.isValid || isPending} className=" w-full my-3">
+          {isPending ?
           <span className=" flex justify-center items-center gap-2">
             <LoaderCircle className=" size-4 animate-spin" />
             next

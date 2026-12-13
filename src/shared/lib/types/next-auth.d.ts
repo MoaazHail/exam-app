@@ -20,7 +20,8 @@ declare module 'next-auth' {
    * Returned by `useSession`, `getSession` and received as a prop on the `SessionProvider` React Context
    */
   interface Session extends Omit<User, 'accessToken'>{
-
+    // Declared explicitly so it overrides DefaultSession['user'] ({ name, email, image })
+    user: User['user'];
   }
 
   /**
@@ -96,5 +97,7 @@ interface Profile {
 }
 
 declare module 'next-auth/jwt' {
+  // Module augmentation must use an interface, even with no extra members
+  // eslint-disable-next-line @typescript-eslint/no-empty-object-type
   interface JWT extends User { }
 }
