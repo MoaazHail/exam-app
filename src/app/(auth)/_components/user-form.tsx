@@ -86,7 +86,7 @@ function UserForm({
           'lg:w-full'
         )}
       >
-        <div className="flex justify-center items-center gap-3 w-full">
+        <div className="flex flex-col sm:flex-row justify-center items-start gap-4 sm:gap-3 w-full">
           <FormField
             control={form.control}
             name="firstName"

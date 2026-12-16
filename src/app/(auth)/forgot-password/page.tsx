@@ -3,7 +3,7 @@ import ManageSteps from "./_components/manage-steps";
 
 export default function Page() {
   return (
-    <main className=" flex flex-col justify-center items-start mx-auto px-3 pb-4">
+    <main className=" flex flex-col justify-center items-start mx-auto w-full max-w-[28rem] px-3 pb-4">
         
         
         {/* Form Title */}

@@ -1,19 +1,22 @@
 'use client';
 
-import { useCallback, useEffect } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, CircleHelp, Loader2 } from 'lucide-react';
 import { cn } from '@/shared/lib/utils/tailwind-cn';
 import { Button } from '@/shared/ui/button';
+import Modal from '@/shared/components/modal';
+import { toast } from '@/shared/hooks/use-toast';
 import Header from '../../../_components/header';
-import { DEFAULT_EXAM_DURATION_MINUTES } from '../_constants/storage.constant';
+import { DEFAULT_EXAM_DURATION_MINUTES, MAX_TAB_SWITCHES } from '../_constants/storage.constant';
 import { useCountdown } from '../_hooks/use-countdown';
 import { useExamSession } from '../_hooks/use-exam-session';
 import { useCheckAnswers, useQuestions } from '../_hooks/use-questions';
-import { gradeExam } from '../_utils/grade-exam';
+import { buildSubmittedAnswers, gradeExam } from '../_utils/grade-exam';
 import ExamResults from './exam-results';
 import ExamTimer from './exam-timer';
 import QuestionCard from './question-card';
 import { PRIVATE_URL } from '@/shared/lib/constants/pages.constants';
+import { clearExamLock, registerExamSubmit, setExamLock } from '@/shared/lib/utils/exam-lock';
 
 type ExamRunnerProps = {
   examId: string;
@@ -34,34 +37,117 @@ export default function ExamRunner({ examId, subject }: ExamRunnerProps) {
   const durationMinutes = questions.length ? exam?.duration ?? DEFAULT_EXAM_DURATION_MINUTES : null;
 
   // The attempt, restored from localStorage after a refresh
-  const { session, selectAnswer, goToQuestion, submit, restart } = useExamSession(examId, durationMinutes);
+  const { session, selectAnswer, goToQuestion, submit, restart, recordTabSwitch } = useExamSession(
+    examId,
+    durationMinutes,
+  );
 
   // Grading
-  const { mutate: sendAnswers } = useCheckAnswers();
+  const { mutateAsync: sendAnswers } = useCheckAnswers();
 
   // Countdown, stopped once the exam is handed in
   const remainingMs = useCountdown(session && !session.submitted ? session.endsAt : null);
   const totalMs = session ? session.endsAt - session.startedAt : 0;
 
-  const handleFinish = useCallback(() => {
-    if (!session || session.submitted) return;
+  const isRunning = Boolean(session && !session.submitted);
+  const endsAt = session?.endsAt ?? 0;
+  const startedAt = session?.startedAt ?? 0;
+  const tabSwitches = session?.tabSwitches ?? 0;
 
-    const answers = Object.entries(session.answers).map(([questionId, correct]) => ({ questionId, correct }));
+  // Guards against handing the same attempt in twice (e.g. timer and logout at once)
+  const isSubmittingRef = useRef(false);
+  useEffect(() => {
+    isSubmittingRef.current = false;
+  }, [startedAt]);
+
+  // Hand the exam in. Resolves once the backend has recorded it (or failed to).
+  const handleFinish = useCallback(async () => {
+    if (!session || session.submitted || isSubmittingRef.current) return;
+    isSubmittingRef.current = true;
+
+    // Every question is sent, unanswered ones as a wrong answer
+    const answers = buildSubmittedAnswers(questions, session.answers);
     // Minutes spent, at least one
     const time = Math.max(1, Math.round((Date.now() - session.startedAt) / (60 * 1000)));
 
     submit();
+    // Unlock right away, so a logout or the "Explore" button isn't held back
+    clearExamLock();
 
     // Record the attempt. The review below is graded on the client, so a failure here doesn't block it.
-    if (answers.length) {
-      sendAnswers({ answers, time });
+    try {
+      await sendAnswers({ answers, time });
+    } catch {
+      // Nothing to do, the user still sees the results
     }
-  }, [session, submit, sendAnswers]);
+  }, [session, questions, submit, sendAnswers]);
 
   // Out of time, hand the exam in as it is
   useEffect(() => {
-    if (remainingMs === 0) handleFinish();
+    if (remainingMs === 0) void handleFinish();
   }, [remainingMs, handleFinish]);
+
+  // Let the logout button (in the sidebar) submit this exam before signing out
+  useEffect(() => {
+    if (!isRunning) return;
+
+    return registerExamSubmit(handleFinish);
+  }, [isRunning, handleFinish]);
+
+  // ------------------------------ Tab switch detection ------------------------------
+  const [showLeaveWarning, setShowLeaveWarning] = useState(false);
+
+  // Count every time the page gets hidden (other tab, other app, minimized), warn when the user comes back
+  useEffect(() => {
+    if (!isRunning) return;
+
+    const onVisibilityChange = () => {
+      if (document.visibilityState === 'hidden') recordTabSwitch();
+      else setShowLeaveWarning(true);
+    };
+    document.addEventListener('visibilitychange', onVisibilityChange);
+
+    return () => document.removeEventListener('visibilitychange', onVisibilityChange);
+  }, [isRunning, recordTabSwitch]);
+
+  // Too many times away, hand the exam in
+  useEffect(() => {
+    if (!isRunning || tabSwitches < MAX_TAB_SWITCHES) return;
+
+    setShowLeaveWarning(false);
+    void handleFinish();
+    toast({
+      variant: 'destructive',
+      title: 'Exam submitted',
+      description: `You left the exam ${MAX_TAB_SWITCHES} times, so it was submitted automatically. Unanswered questions count as wrong.`,
+    });
+  }, [isRunning, tabSwitches, handleFinish]);
+
+  // While the attempt runs, lock the user on this page (see shared/lib/utils/exam-lock.ts)
+
+  useEffect(() => {
+    if (!session) return;
+
+    if (isRunning) {
+      setExamLock({ path: window.location.pathname, examId, endsAt });
+    } else {
+      clearExamLock();
+    }
+  }, [session, isRunning, examId, endsAt]);
+
+  // Ask before a reload or closing the tab while the attempt runs
+  useEffect(() => {
+    if (!isRunning) return;
+
+    const onBeforeUnload = (event: BeforeUnloadEvent) => {
+      event.preventDefault();
+      // Older browsers need returnValue set to show the prompt
+      event.returnValue = '';
+    };
+    window.addEventListener('beforeunload', onBeforeUnload);
+
+    return () => window.removeEventListener('beforeunload', onBeforeUnload);
+  }, [isRunning]);
 
   // Called, not rendered as a component, so the tree isn't remounted on every tick
   function renderContent() {
@@ -106,14 +192,15 @@ export default function ExamRunner({ examId, subject }: ExamRunnerProps) {
         />
 
         {/* Navigation */}
-        <div className="flex items-center gap-3 sm:gap-4">
+        <div className="flex items-center gap-2 sm:gap-4">
           <Button
             variant={isFirst ? 'disabled' : 'outline'}
             disabled={isFirst}
-            className={cn('flex-1 h-12 rounded-none', isFirst && 'disabled:opacity-100')}
+            className={cn('flex-1 min-w-0 h-12 px-2 sm:px-4 rounded-none', isFirst && 'disabled:opacity-100')}
             onClick={() => goToQuestion(currentIndex - 1)}
           >
-            <ChevronLeft />
+            {/* Arrows are dropped on very small screens so the labels fit next to the timer */}
+            <ChevronLeft className="hidden sm:block" />
             Previous
           </Button>
 
@@ -122,11 +209,11 @@ export default function ExamRunner({ examId, subject }: ExamRunnerProps) {
           <Button
             variant={selectedKey ? 'default' : 'disabled'}
             disabled={!selectedKey}
-            className={cn('flex-1 h-12 rounded-none', !selectedKey && 'disabled:opacity-100')}
+            className={cn('flex-1 min-w-0 h-12 px-2 sm:px-4 rounded-none', !selectedKey && 'disabled:opacity-100')}
             onClick={() => (isLast ? handleFinish() : goToQuestion(currentIndex + 1))}
           >
             {isLast ? 'Finish' : 'Next'}
-            <ChevronRight />
+            <ChevronRight className="hidden sm:block" />
           </Button>
         </div>
       </div>
@@ -137,11 +224,30 @@ export default function ExamRunner({ examId, subject }: ExamRunnerProps) {
 
   return (
     <>
-      <Header label={title} isBack={PRIVATE_URL.DIPLOMAS} icon={<CircleHelp className="size-8" />} />
+      {/* No back button while the exam runs, the user has to finish it first */}
+      <Header
+        label={title}
+        isBack={isRunning ? undefined : PRIVATE_URL.DIPLOMAS}
+        icon={<CircleHelp className="size-8" />}
+      />
 
-      <div className="w-full bg-white border border-gray-200 shadow-sm p-5 sm:p-6">
+      <div className="w-full bg-white border border-gray-200 shadow-sm p-4 sm:p-6">
         {renderContent()}
       </div>
+
+      {/* Shown when the user comes back after leaving the exam tab */}
+      <Modal
+        open={showLeaveWarning && isRunning}
+        onOpenChange={setShowLeaveWarning}
+        variant="warning"
+        title="You left the exam"
+        description={`You left the exam ${tabSwitches} of ${MAX_TAB_SWITCHES} times. At ${MAX_TAB_SWITCHES}, the exam is submitted automatically and unanswered questions count as wrong.`}
+        footer={
+          <Button className="w-full h-11 rounded-none" onClick={() => setShowLeaveWarning(false)}>
+            Back to the exam
+          </Button>
+        }
+      />
     </>
   );
 }

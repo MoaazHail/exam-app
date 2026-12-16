@@ -4,8 +4,8 @@ import { INFO_LAYOUT } from './_constants/info.constant';
 
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
-    <aside className=" grid grid-cols-1 md:grid-cols-2 overflow-hidden min-h-screen">
-      <div className="relative">
+    <section className=" grid grid-cols-1 md:grid-cols-2 overflow-hidden min-h-screen">
+      <aside className=" relative">
         <div
           className={cn(
             'order-last md:order-first',
@@ -26,21 +26,21 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
             'after:animate-move-right-left'
           )}
         ></div>
-        <div className=" px-5 py-10 lg:px-32 lg:py-28">
+        <div className=" px-5 py-6 md:py-10 lg:px-32 lg:py-28">
           {/* Header */}
           <div className="flex justify-start items-center gap-2.5 text-blue-600  ">
             <FolderCode className="size-10" />
             <span className=" font-semibold text-xl capitalize">Exam App</span>
           </div>
 
-          {/* Content */}
+          {/* Content: hidden on phones so the form is visible without scrolling */}
           {/* Title */}
-          <h1 className=" font-bold first-letter:uppercase text-xl md:text-3xl pt-24 pb-16">
+          <h1 className=" hidden md:block font-bold first-letter:uppercase text-xl md:text-3xl pt-24 pb-16">
             Empower your learning journey with our smart exam platform.
           </h1>
 
           {/* Info */}
-          <div className=" flex flex-col justify-center items-start gap-9">
+          <div className=" hidden md:flex flex-col justify-center items-start gap-9">
             {INFO_LAYOUT.map((item, index) => (
               <div className=" flex justify-start items-start gap-5" key={index}>
                 {/* Icon */}
@@ -60,9 +60,9 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
             ))}
           </div>
         </div>
-      </div>
+      </aside>
 
       {children}
-    </aside>
+    </section>
   );
 }

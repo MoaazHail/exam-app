@@ -12,6 +12,8 @@ export type ExamSession = {
   // questionId -> answer key ("A1", "A2", ...)
   answers: Record<string, string>;
   submitted: boolean;
+  // Times the user left the exam tab, kept so a refresh doesn't reset it
+  tabSwitches: number;
 };
 
 function createSession(durationMinutes: number): ExamSession {
@@ -24,6 +26,7 @@ function createSession(durationMinutes: number): ExamSession {
     currentIndex: 0,
     answers: {},
     submitted: false,
+    tabSwitches: 0,
   };
 }
 
@@ -44,6 +47,7 @@ function readSession(examId: string): ExamSession | null {
       currentIndex: session.currentIndex ?? 0,
       answers: session.answers ?? {},
       submitted: session.submitted ?? false,
+      tabSwitches: session.tabSwitches ?? 0,
     };
   } catch {
     // Corrupted entry or localStorage is unavailable, start over
@@ -92,6 +96,12 @@ export function useExamSession(examId: string, durationMinutes: number | null) {
     );
   }, []);
 
+  const recordTabSwitch = useCallback(() => {
+    setSession((current) =>
+      current && !current.submitted ? { ...current, tabSwitches: current.tabSwitches + 1 } : current,
+    );
+  }, []);
+
   const restart = useCallback(() => {
     if (durationMinutes === null) return;
 
@@ -104,5 +114,5 @@ export function useExamSession(examId: string, durationMinutes: number | null) {
     setSession(createSession(durationMinutes));
   }, [examId, durationMinutes]);
 
-  return { session, selectAnswer, goToQuestion, submit, restart };
+  return { session, selectAnswer, goToQuestion, submit, restart, recordTabSwitch };
 }

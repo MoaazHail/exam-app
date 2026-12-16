@@ -64,7 +64,7 @@ export default function ExamResults({ result, subject, onRestart }: ExamResultsP
         <ScoreChart correct={result.correct} wrong={result.wrong} />
 
         {/* Review */}
-        <ScrollArea className="w-full md:flex-1 h-[26rem] pe-4">
+        <ScrollArea className="w-full md:flex-1 h-[60vh] md:h-[26rem] pe-4">
           <ul className="flex flex-col gap-5">
             {result.results.map((questionResult) => (
               <QuestionReview key={questionResult.question._id} result={questionResult} />

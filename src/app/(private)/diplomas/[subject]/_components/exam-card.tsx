@@ -35,9 +35,10 @@ export default function ExamCard({ exam, subject }: ExamCardProps) {
   }, [exam.description, expanded]);
 
   return (
-    <article className="group relative flex gap-4 p-4 bg-blue-50 border border-dashed border-transparent hover:border-blue-300 transition-colors">
+    // Bottom padding keeps the always-visible START button (touch screens) off the text
+    <article className="group relative flex gap-3 sm:gap-4 p-4 pb-16 [@media(hover:hover)]:pb-4 bg-blue-50 border border-dashed border-transparent hover:border-blue-300 transition-colors">
       {/* Image */}
-      <div className="relative shrink-0 size-20 sm:size-24 bg-blue-100 border border-blue-300">
+      <div className="relative shrink-0 size-16 sm:size-24 bg-blue-100 border border-blue-300">
         {exam.image && (
           <Image
             src={exam.image}
@@ -52,9 +53,9 @@ export default function ExamCard({ exam, subject }: ExamCardProps) {
       {/* Info */}
       <div className="flex-1 min-w-0">
         <div className="flex flex-wrap justify-between items-start gap-2">
-          <h3 className="text-xl font-semibold text-blue-600">{exam.title}</h3>
+          <h3 className="text-lg sm:text-xl font-semibold text-blue-600 break-words min-w-0">{exam.title}</h3>
 
-          <div className="flex items-center text-sm text-gray-800">
+          <div className="flex flex-wrap items-center gap-y-1 text-sm text-gray-800">
             <span className="flex items-center gap-1.5 pe-2">
               <CircleHelp className="size-5" />
               {exam.numberOfQuestions} Questions
@@ -92,10 +93,15 @@ export default function ExamCard({ exam, subject }: ExamCardProps) {
         )}
       </div>
 
-      {/* Start, shown on hover */}
+      {/* Start: always visible on touch screens (no hover there), shown on hover when a mouse is used */}
       <Link
         href={`${PRIVATE_URL.DIPLOMAS}/${subject}/exam?examId=${exam._id}`}
-        className="absolute bottom-4 end-4 flex items-center gap-3 px-4 py-2 bg-blue-600 text-white text-sm opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto focus-visible:opacity-100 focus-visible:pointer-events-auto hover:bg-blue-700 transition-opacity"
+        className={cn(
+          'absolute bottom-4 end-4 flex items-center gap-3 px-4 py-2 bg-blue-600 text-white text-sm hover:bg-blue-700 transition-opacity',
+          '[@media(hover:hover)]:opacity-0 [@media(hover:hover)]:pointer-events-none',
+          '[@media(hover:hover)]:group-hover:opacity-100 [@media(hover:hover)]:group-hover:pointer-events-auto',
+          '[@media(hover:hover)]:focus-visible:opacity-100 [@media(hover:hover)]:focus-visible:pointer-events-auto',
+        )}
       >
         START
         <MoveRight className="size-5" />

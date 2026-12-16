@@ -15,7 +15,7 @@ export default function Page({ params, searchParams }: PageProps) {
   if (!searchParams.examId) notFound();
 
   return (
-    <section className="flex flex-col justify-center items-center px-6 pb-10">
+    <section className="flex flex-col justify-center items-center px-4 sm:px-6 pb-10">
       <ExamRunner examId={searchParams.examId} subject={params.subject} />
     </section>
   );

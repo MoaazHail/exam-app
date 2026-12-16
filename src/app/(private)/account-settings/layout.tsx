@@ -8,18 +8,21 @@ type AccountingLayoutProps = {
 
 export default function AccountingLayout({ children }: AccountingLayoutProps) {
   return (
-    <main>
+    <main className="px-4 sm:px-6 pb-10">
       {/* Header */}
       <Header label="account setting" icon={<UserRound className="size-8" />} />
-      {/* Sidebar */}
-      <Sidebar />
 
-      {/* Content */}
-      <section className="h-fit mt-16 md:pt-0 md:ml-96">
+      {/* Tabs on top for phones, sidebar on the left from md up */}
+      <div className="flex flex-col md:flex-row md:items-start gap-6">
+        {/* Sidebar */}
+        <Sidebar />
 
-        {/* Children */}
-        {children}
-      </section>
+        {/* Content */}
+        <section className="flex-1 min-w-0">
+          {/* Children */}
+          {children}
+        </section>
+      </div>
     </main>
   );
 }

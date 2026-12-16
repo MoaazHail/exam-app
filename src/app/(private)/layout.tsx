@@ -11,7 +11,8 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
       <Sidebar />
 
       {/* Content */}
-      <section className="min-h-screen mt-16 md:pt-0 md:ml-64">
+      {/* pt-16 leaves room for the fixed mobile topbar, which is hidden from md up */}
+      <section className="min-h-screen pt-16 md:pt-0 md:ml-64">
 
         {/* Children */}
         {children}

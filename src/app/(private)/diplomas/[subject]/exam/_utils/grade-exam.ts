@@ -1,4 +1,18 @@
-import { ExamResult, Question } from '@/shared/lib/types/question';
+import { CheckedAnswer, ExamResult, Question } from '@/shared/lib/types/question';
+
+/**
+ * The answers sent to /questions/check: every question of the exam.
+ * An unanswered question gets a key that isn't the correct one, so the backend counts it as wrong too.
+ */
+export function buildSubmittedAnswers(questions: Question[], answers: Record<string, string>): CheckedAnswer[] {
+  return questions.map((question) => ({
+    questionId: question._id,
+    correct:
+      answers[question._id] ??
+      question.answers.find((answer) => answer.key !== question.correct)?.key ??
+      '',
+  }));
+}
 
 /**
  * Grades the attempt on the client. The questions endpoint already returns the

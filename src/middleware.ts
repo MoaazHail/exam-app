@@ -2,19 +2,27 @@ import { NextResponse } from 'next/server';
 import { NextRequest } from 'next/server';
 import { getToken } from 'next-auth/jwt';
 import { PRIVATE_URL } from './shared/lib/constants';
+import { EXAM_LOCK_COOKIE, examLockUrl, isOnLockedExam, parseExamLock } from './shared/lib/utils/exam-lock';
 
 const AUTH_ROUTES = ['/login', '/register', '/forgot-password', '/verify-otp', '/create-password'];
 const PUBLIC_ROUTES = ['/', ...AUTH_ROUTES];
 
 export async function middleware(req: NextRequest) {
   // Get pathname
-  const { pathname, origin } = req.nextUrl;
+  const { pathname, origin, search } = req.nextUrl;
 
   // Get token from NextAuth
   const token = await getToken({
     req,
     secret: process.env.NEXTAUTH_SECRET,
   });
+
+  // An exam is running: keep the signed-in user on that exam until it's finished or the time is up.
+  // Files from /public (they contain a dot) are let through so the exam page can still load its images.
+  const examLock = token ? parseExamLock(req.cookies.get(EXAM_LOCK_COOKIE)?.value) : null;
+  if (examLock && !pathname.includes('.') && !isOnLockedExam(examLock, pathname, search)) {
+    return NextResponse.redirect(new URL(examLockUrl(examLock), origin));
+  }
 
   // Route is protected
   if (!PUBLIC_ROUTES.includes(pathname)) {

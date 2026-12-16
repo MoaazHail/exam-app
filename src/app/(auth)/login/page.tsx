@@ -5,7 +5,7 @@ import Footer from '../_components/footer';
 
 export default function Page() {
   return (
-    <main className=" flex flex-col justify-center items-start mx-auto">
+    <main className=" flex flex-col justify-center items-start mx-auto p-2">
       {/* Form Title */}
       <Title label="login" />
 

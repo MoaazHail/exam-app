@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { Button } from '@/shared/ui/button';
 import Modal from '@/shared/components/modal';
+import ConfirmModal from '@/shared/components/confirm-modal';
 import Calendar from '@/shared/components/calendar';
 
 export default function BookMeeting() {
@@ -29,9 +30,10 @@ export default function BookMeeting() {
         <Calendar selected={selectedDate} onSelect={setSelectedDate} />
       </Modal>
 
-      <Modal
+      <ConfirmModal
         open={!!selectedDate}
         onOpenChange={(open) => !open && setSelectedDate(null)}
+        variant="info"
         title="Are you sure?"
         description={`Book a meeting on ${selectedDate?.toLocaleDateString('en-US', {
           weekday: 'long',
@@ -39,15 +41,9 @@ export default function BookMeeting() {
           month: 'long',
           day: 'numeric',
         })}?`}
-        footer={
-          <>
-            <Button variant="outline" onClick={() => setSelectedDate(null)}>
-              No
-            </Button>
-            <Button onClick={closeAll}>Yes</Button>
-            
-          </>
-        }
+        cancelLabel="No"
+        confirmLabel="Yes"
+        onConfirm={closeAll}
       />
     </div>
   );

@@ -60,21 +60,29 @@ export default function LoginForm() {
 
     // Update Loading Flag
     setLoading(false);
-
-    // Toast Message
-    toast({
-      variant: 'default',
-      title: 'Login successful',
-      description:'You have successfully logged in'
-    })
-
-    if(!response?.ok) {
+    console.log("response", response);
+    if(response?.error) {
       // Update Loading Flag
       setLoading(false);
-      
-      setError(response!.error)
+      // Toast Message
+      toast({
+        variant: 'destructive',
+        title: 'Login failed',
+        description:'Invalid email or password'
+      })
+      setError(response.error)
       return;
+    }else {
+      // Toast Message
+      toast({
+        variant: 'default',
+        title: 'Login successful',
+        description:'You have successfully logged in'
+      })
+      // Clear Error
+      setError(null);
     }
+
 
     const redirectUrl = new URLSearchParams(location.search).get("callbackUrl") || PRIVATE_URL.DIPLOMAS;    
     window.location.href = redirectUrl;
@@ -85,7 +93,7 @@ export default function LoginForm() {
       <form
         onSubmit={form.handleSubmit(onSubmit)}
         className={cn(
-          'flex flex-col justify-center items-start gap-4',
+          'flex flex-col justify-center items-start gap-4 mb-10',
 
           // Small Screen
           'px-3 pb-4',
@@ -150,18 +158,19 @@ export default function LoginForm() {
         {error ? ( <ErrorMessage message={error}/>) : null}
 
         {/* Submit Button */}
-        <Button type="submit" disabled={form.formState.isDirty && !form.formState.isValid} className=" w-full my-6">
+        <Button type="submit" disabled={form.formState.isDirty && !form.formState.isValid} className=" w-full ">
           {loading ? 
           <span className=" flex justify-center items-center gap-2">
             <LoaderCircle className=" size-4 animate-spin" />
             login
           </span> : 'login'}
         </Button>
-      </form>
+        <span className=" relative text-sm font-medium text-gray-500 text-center w-full my-4 before:absolute before:-right-4 before:top-1/2 before:transform before:-translate-y-1/2 before:h-0.5 before:w-1/2 before:bg-gray-200 after:absolute after:-left-4 after:top-1/2 after:transform after:-translate-y-1/2 after:h-0.5 after:w-1/2 after:bg-gray-200 ">OR</span>
 
-      <Button variant="outline"className=" w-full mb-6" onClick={()=>signIn('google')}>
-          <span> Sign in with Google</span>
-      </Button>
+        <Button variant="outline" type="button" className=" w-full" onClick={()=>signIn('google')}>
+            <span> Sign in with Google</span>
+        </Button>
+      </form>
     </Form>
   );
 }

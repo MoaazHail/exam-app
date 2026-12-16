@@ -21,7 +21,7 @@ export default function Plans() {
           <article
             key={plan.name}
             className={cn(
-              'relative border p-8 flex flex-col gap-6',
+              'relative border p-6 lg:p-8 flex flex-col gap-6 min-w-0',
               plan.highlighted && 'border-2 border-blue-600 shadow-lg md:-translate-y-2'
             )}
           >
@@ -36,8 +36,8 @@ export default function Plans() {
               <p className="text-muted-foreground text-sm">{plan.description}</p>
             </div>
 
-            <p className="flex items-baseline gap-2">
-              <span className="text-4xl font-bold">{plan.price}</span>
+            <p className="flex flex-wrap items-baseline gap-x-2">
+              <span className="text-3xl lg:text-4xl font-bold">{plan.price}</span>
               <span className="text-sm text-muted-foreground">{plan.period}</span>
             </p>
 

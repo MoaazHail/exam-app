@@ -5,13 +5,13 @@ import ActionButton from './action-button'
 
 export default function Sidebar() {
   return (
-    <aside className="bg-white shadow-md w-64 h-screen fixed flex flex-col justify-start items-center top-40 left-72 z-50">
-      {/* Links */}
-      <nav className="mt-14 h-[550px]">
-        <ul className="flex flex-col gap-2.5 h-full">
+    <aside className="w-full md:w-64 md:shrink-0 md:sticky md:top-6 bg-white shadow-md">
+      {/* Links: a scrollable row on phones, a column from md up */}
+      <nav className="p-2 md:p-4">
+        <ul className="flex flex-row md:flex-col gap-2.5 overflow-x-auto md:overflow-visible md:min-h-[480px]">
           {ACCOUNT_SIDEBAR_LINKS.map(({ label, href, icon: Icon }) => (
-            <li key={href}>
-              <NavLink href={href}>
+            <li key={href} className="shrink-0">
+              <NavLink href={href} className="whitespace-nowrap">
                 <Icon className="size-5 shrink-0" />
                 <span>{label}</span>
               </NavLink>
