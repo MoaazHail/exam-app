@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { NextRequest } from 'next/server';
-import { getToken } from 'next-auth/jwt';
+import { getSessionToken } from './shared/lib/utils/session-token';
 import { PRIVATE_URL } from './shared/lib/constants';
 import { EXAM_LOCK_COOKIE, examLockUrl, isOnLockedExam, parseExamLock } from './shared/lib/utils/exam-lock';
 
@@ -11,11 +11,8 @@ export async function middleware(req: NextRequest) {
   // Get pathname
   const { pathname, origin, search } = req.nextUrl;
 
-  // Get token from NextAuth
-  const token = await getToken({
-    req,
-    secret: process.env.NEXTAUTH_SECRET,
-  });
+  // Get token from NextAuth (works with both the http and the https cookie name)
+  const token = await getSessionToken(req);
 
   // An exam is running: keep the signed-in user on that exam until it's finished or the time is up.
   // Files from /public (they contain a dot) are let through so the exam page can still load its images.

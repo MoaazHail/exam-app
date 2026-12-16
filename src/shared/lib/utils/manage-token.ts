@@ -1,22 +1,22 @@
-import { encode, JWT, decode } from "next-auth/jwt";
-import { cookies } from "next/headers";
+import { encode, JWT } from "next-auth/jwt";
+import { cookies, headers } from "next/headers";
+import { getSessionToken } from "./session-token";
 
-// Same rule NextAuth uses to name its cookie: the "__Secure-" prefix only when the site runs on https
-// (NODE_ENV is not enough: `next start` on http://localhost is production but NextAuth uses the plain name)
-const useSecureCookies = process.env.NEXTAUTH_URL?.startsWith("https://") ?? !!process.env.VERCEL;
-const cookieName = `${useSecureCookies ? "__Secure-" : ""}next-auth.session-token`;
+const MAX_AGE_SECONDS = 60 * 60 * 24 * 7;
 
-async function getToken(){
-  const tokenCookie = cookies().get(cookieName)?.value;
-  // console.log("token is reading from httpOnly cookie", tokenCookie);
+// The session cookie as NextAuth names it: "__Secure-" prefixed on https (always the case on Vercel)
+function sessionCookieName() {
+  const isSecure = !!process.env.VERCEL || process.env.NEXTAUTH_URL?.startsWith("https://");
+  return `${isSecure ? "__Secure-" : ""}next-auth.session-token`;
+}
 
+async function getToken() {
   try {
-    const jwt = await decode({
-      token: tokenCookie,
-      secret: process.env.NEXTAUTH_SECRET!,
-    });
+    // Reads whichever session cookie exists (http or https name, split into chunks or not).
+    // next-auth only needs `cookies.getAll()` and `headers`, which Next's server helpers provide.
+    const req = { cookies: cookies(), headers: headers() } as unknown as Parameters<typeof getSessionToken>[0];
 
-    return jwt;
+    return await getSessionToken(req);
   } catch (error) {
     console.error("Error decoding token", error);
 
@@ -24,20 +24,23 @@ async function getToken(){
   }
 }
 
-async function setToken(token: JWT ) {
+async function setToken(token: JWT) {
   const encodedToken = await encode({
     token,
     secret: process.env.NEXTAUTH_SECRET!,
-    maxAge: 60 * 60 * 24 * 7,
+    maxAge: MAX_AGE_SECONDS,
   });
 
-  cookies().set(cookieName, encodedToken, {
+  const name = sessionCookieName();
+
+  cookies().set(name, encodedToken, {
     httpOnly: true,
-    // secure: process.env.NODE_ENV === "production",
-    maxAge: 1000 * 60 * 60 * 24 * 7,
+    // Browsers drop "__Secure-" cookies that aren't marked secure
+    secure: name.startsWith("__Secure-"),
+    // Seconds, not milliseconds
+    maxAge: MAX_AGE_SECONDS,
     path: "/",
     sameSite: "lax",
-    expires: new Date(Date.now() + 1000 * 60 * 60 * 24 * 7),
   });
 }
 
